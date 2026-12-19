@@ -1,12 +1,8 @@
 import { useEffect, useState } from "react";
 import "./App.css";
 
-// Положи свой файл в папку public/ (например, public/mukai.jpg) и укажи "/mukai.jpg",
-// либо оставь рабочий внешний URL.
 const MUKAI_PHOTO =
-  "https://knews.kg/wp-content/uploads/2025/05/Mukaj-Elebaev.webp";
-const FALLBACK_PHOTO =
-  "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Ala_Archa_National_Park_Kyrgyzstan.jpg/1280px-Ala_Archa_National_Park_Kyrgyzstan.jpg";
+  "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTSECistWLd74QbU6idYoGe4-OkXAhz60z6JFG17uk3WYnrq5sk380VM_A&s=10";
 
 const playPageTurnSound = () => {
   try {
@@ -148,7 +144,7 @@ const SLIDES = [
 
 export default function App() {
   const [activeIdx, setActiveIdx] = useState(0);
-  const [imgSrc, setImgSrc] = useState(SLIDES[0].image);
+  const [imgStatus, setImgStatus] = useState("loading");
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   const current = SLIDES[activeIdx];
@@ -158,8 +154,8 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    setImgSrc(current.image);
-  }, [current]);
+    setImgStatus("loading");
+  }, [activeIdx]);
 
   const goToSlide = (nextIdx) => {
     setActiveIdx(nextIdx);
@@ -288,15 +284,20 @@ export default function App() {
 
           <aside className="reader-media">
             <figure className="featured-photo">
-              <img
-                src={imgSrc}
-                alt={current.photoCaption}
-                onError={() => {
-                  if (imgSrc !== FALLBACK_PHOTO) {
-                    setImgSrc(FALLBACK_PHOTO);
-                  }
-                }}
-              />
+              {imgStatus === "error" ? (
+                <div className="photo-error">
+                  Сүрөт жүктөлгөн жок. <code>public/mukai.jpg</code> файлын
+                  кошуп, <code>MUKAI_PHOTO = &quot;/mukai.jpg&quot;</code> деп
+                  көрсөтүңүз.
+                </div>
+              ) : (
+                <img
+                  src={current.image}
+                  alt={current.photoCaption}
+                  onLoad={() => setImgStatus("loaded")}
+                  onError={() => setImgStatus("error")}
+                />
+              )}
               <figcaption>{current.photoCaption}</figcaption>
             </figure>
             <div className="vintage-stamp">
